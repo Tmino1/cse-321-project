@@ -13,7 +13,8 @@ int16_t filtered_gx, filtered_gy, filtered_gz;
 
 
 // we can also initialize our dataQueue which is used for sharing values with other tasks
-QueueHandle_t dataQueue = xQueueCreate(7, sizeof(int16_t));
+QueueHandle_t dataTiltQueue = xQueueCreate(7, sizeof(int16_t));
+QueueHandle_t dataVelocityQueue = xQueueCreate(7, sizeof(int16_t));
 
 
 
@@ -53,12 +54,17 @@ void vImuTask(void *pvParameters){
 
 
         // for testing purposes
+        /*
         Serial.println();
         Serial.printf("ax: %6d  ay: %6d  az: %6d\n", filtered_ax, filtered_ay, filtered_az);
         Serial.println();
         Serial.printf("gx: %6d  gy: %6d  gz: %6d", filtered_gx, filtered_gy, filtered_gz);
         Serial.println();
-        
+        */
+
+        xQueueSendToBack(dataTiltQueue, filtered_ax, portMAX_DELAY);
+        xQueueSendToBack(dataVelocityQueue, filtered_gx, portMAX_DELAY);
+
         vTaskDelay(pdMS_TO_TICKS(100));
     }
 }
