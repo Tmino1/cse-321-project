@@ -7,4 +7,6 @@
 #include <MPU6050.h>
 #include <I2Cdev.h>
 extern MPU6050 mpu;
-extern QueueHandle_t dataQueue;
+
+extern QueueHandle_t dataTiltQueue;
+extern QueueHandle_t dataVelocityQueue;
