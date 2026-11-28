@@ -4,6 +4,10 @@
 * owner - Travis
 */
 
+#include "driver/gpio.h"
+#include "driver/ledc.h"
+#include "esp_err.h"
+
 void setupMotorDriver();
 
-void writeMotor(int leftMotor, int rightMotor);
+void writeMotors(int left, int right);
