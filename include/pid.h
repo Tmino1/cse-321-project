@@ -7,6 +7,14 @@
 * Owner: Travis
 */
 
+#pragma once
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // PID controller parameters
 extern float clamp_min; // Minimum output value
 extern float clamp_max; // Maximum output value
@@ -19,3 +27,7 @@ float get_effort(float error, float dt); // Calculate the PID effort based on th
 float get_dt(void); // Get the time delta since the last call in seconds
 
 float get_error(void); // Get the current error value (to be defined elsewhere)
+
+#ifdef __cplusplus
+}
+#endif

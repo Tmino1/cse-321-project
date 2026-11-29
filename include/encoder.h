@@ -4,14 +4,27 @@
 * owner - Travis
 */
 
+#pragma once
+
 #include <stdint.h>
 #include "driver/gpio.h"
 #include "esp_err.h"
 #include "freertos/FreeRTOS.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Function to setup the encoder driver and configure the GPIO pins for the encoders
-void setupEncoderDriver();
+void setupEncoders(void);
+
+// Copy the current tick counts for both encoders into left and right
+void readEncoders(int32_t *left, int32_t *right);
 
 // Interrupt handlers for reading the encoder pulses
-static void leftEncoderPulse(void *unused);
-static void rightEncoderPulse(void *unused);
+void leftEncoderPulse(void *unused);
+void rightEncoderPulse(void *unused);
+
+#ifdef __cplusplus
+}
+#endif

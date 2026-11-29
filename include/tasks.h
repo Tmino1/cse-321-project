@@ -11,6 +11,10 @@
 #include "freertos/queue.h"
 #include "freertos/idf_additions.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 
 
 /*---- Tasks ----*/
@@ -38,4 +42,7 @@ void vSupervisorTask(void *pvParameters);
  * does: 	Logs the current state of the robot to printf
  */
 void vLogTask(void *pvParameters);
- 
+
+#ifdef __cplusplus
+}
+#endif

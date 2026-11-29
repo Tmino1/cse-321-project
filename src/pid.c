@@ -4,6 +4,10 @@
 #include <task.h>
 #include <FreeRTOS.h>
 
+float clamp_min = -255.0f; // Matches the writeMotors() range
+float clamp_max = 255.0f;
+int64_t pid_task_period_ms = 10;
+
 float previous_error = 0.0; // Store the previous error for derivative calculation
 
 float get_effort(float error, float dt) {
@@ -57,7 +61,7 @@ void vPidTask(void *pvParameters) {
     float error = 0.0f;
     float effort = 0.0f;
     for (;;) {
-        vtaskDelay(pdMS_TO_TICKS(pid_task_period_ms));
+        vTaskDelay(pdMS_TO_TICKS(pid_task_period_ms));
         dt = get_dt();
         error = get_error(); // This function should be defined elsewhere to get the current error
         effort = get_effort(error, dt);

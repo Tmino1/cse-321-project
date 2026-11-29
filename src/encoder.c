@@ -39,3 +39,16 @@ void readEncoders(int32_t *left, int32_t *right){
     *right = rightTicks;
     portEXIT_CRITICAL(&encoderLock);
 }
+
+// Count one pulse on channel A. Channel B decides the direction.
+void IRAM_ATTR leftEncoderPulse(void *unused){
+    portENTER_CRITICAL_ISR(&encoderLock);
+    leftTicks += gpio_get_level(GPIO_NUM_11) ? -1 : 1;
+    portEXIT_CRITICAL_ISR(&encoderLock);
+}
+
+void IRAM_ATTR rightEncoderPulse(void *unused){
+    portENTER_CRITICAL_ISR(&encoderLock);
+    rightTicks += gpio_get_level(GPIO_NUM_13) ? -1 : 1;
+    portEXIT_CRITICAL_ISR(&encoderLock);
+}
