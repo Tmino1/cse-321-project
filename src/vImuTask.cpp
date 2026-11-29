@@ -63,7 +63,7 @@ void vImuTask(void *pvParameters){
         */
 
         xQueueSendToBack(dataTiltQueue, &filtered_ax, portMAX_DELAY);
-        xQueueSendToBack(dataVelocityQueue, &filtered_gx, portMAX_DELAY);
+        xQueueSendToBack(dataVelocityQueue, &filtered_gy, portMAX_DELAY);
 
         vTaskDelay(pdMS_TO_TICKS(100));
     }
