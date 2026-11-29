@@ -54,13 +54,13 @@ void vImuTask(void *pvParameters){
 
 
         // for testing purposes
-        
+        /*
         Serial.println();
         Serial.printf("ax: %6d  ay: %6d  az: %6d\n", filtered_ax, filtered_ay, filtered_az);
         Serial.println();
         Serial.printf("gx: %6d  gy: %6d  gz: %6d", filtered_gx, filtered_gy, filtered_gz);
         Serial.println();
-        
+        */
 
         //xQueueSendToBack(dataTiltQueue, &filtered_ax, portMAX_DELAY);
         //xQueueSendToBack(dataVelocityQueue, &filtered_gx, portMAX_DELAY);
