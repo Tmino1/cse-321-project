@@ -16,8 +16,12 @@ void setupEncoders(void){
     };
     // Apply the configuration
     ESP_ERROR_CHECK(gpio_config(&inputs));
-    // Install the GPIO ISR service and add the interrupt handlers for the encoder pins
-    ESP_ERROR_CHECK(gpio_install_isr_service(0));
+    // Install the GPIO ISR service. It can only be installed once, so if something
+    // else (e.g. Arduino's attachInterrupt) already did, ESP_ERR_INVALID_STATE is fine.
+    esp_err_t err = gpio_install_isr_service(0);
+    if (err != ESP_OK && err != ESP_ERR_INVALID_STATE) {
+        ESP_ERROR_CHECK(err);
+    }
     // Add interrupt handlers for the encoder pins
     ESP_ERROR_CHECK(gpio_isr_handler_add(
         GPIO_NUM_10, leftEncoderPulse, NULL));
@@ -32,7 +36,7 @@ void setupEncoders(void){
         GPIO_NUM_12, GPIO_INTR_POSEDGE));
 }
 
-// Interrupt handler for the encoder pulses. This function is called whenever a pulse is detected on the encoder pins.
+// Safe copy of the current tick counts for both encoders into left and right   
 void readEncoders(int32_t *left, int32_t *right){
     portENTER_CRITICAL(&encoderLock);
     *left = leftTicks;

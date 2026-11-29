@@ -3,6 +3,13 @@
 #include <config.h>
 #include <task.h>
 #include <FreeRTOS.h>
+#include <math.h>
+#include "freertos/queue.h"
+
+// Mailbox (length-1 queue) holding the newest filtered accelerometer X reading
+// (raw int16 counts). vImuTask writes it with xQueueOverwrite; we only peek.
+// Defined in vImuTask.cpp on the IMUTask branch.
+extern QueueHandle_t pidTiltQueue;
 
 float clamp_min = -255.0f; // Matches the writeMotors() range
 float clamp_max = 255.0f;
@@ -14,8 +21,15 @@ float get_effort(float error, float dt) {
     // Implementation for calculating PID efforts
     float effort = 0.0;
 
-    float integral = error * dt; // Integral term
-    float derivative = (error - previous_error) / dt; // Derivative term
+    float integral = 0.0f;
+    float derivative = 0.0f;
+
+    // On the first call (or if the clock didn't advance) dt is 0, and dividing by it
+    // gives inf/NaN. Skip I and D that cycle and run P only.
+    if (dt > 0.0f) {
+        integral = error * dt; // Integral term
+        derivative = (error - previous_error) / dt; // Derivative term
+    }
     
     float ep = error * KP; // Proportional term
     float ei = integral * KI; // Integral term
@@ -51,9 +65,23 @@ float get_dt(void) {
 }
 
 float get_error(void) {
-    // Placeholder for getting the current error value
-    // This function should be defined elsewhere to provide the actual error value
-    return 0.0f; // Replace with actual error calculation
+    // Last known tilt, kept between calls
+    static float tilt_deg = 0.0f;
+    int16_t ax;
+
+    // Peek copies the newest reading without removing it. If the IMU hasn't
+    // sent anything yet, tilt_deg keeps its last value.
+    if (pidTiltQueue != NULL && xQueuePeek(pidTiltQueue, &ax, 0) == pdTRUE) {
+        // Convert raw counts to g, clamped to [-1, 1] so asinf stays valid
+        float g = ax / ACCEL_LSB_PER_G;
+        if (g > 1.0f) g = 1.0f;
+        if (g < -1.0f) g = -1.0f;
+
+        // When tilted by angle theta, gravity along X is sin(theta) g
+        tilt_deg = asinf(g) * (180.0f / (float)M_PI);
+    }
+
+    return TILT_SETPOINT_DEG - tilt_deg;  // Degrees away from upright (sign follows the IMU X axis)
 }
 
 void vPidTask(void *pvParameters) {
