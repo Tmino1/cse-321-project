@@ -4,20 +4,9 @@
  *
  * owner - TODO
  */
-
-#pragma once
-
-#include "tasks.h"
-
-#ifdef __cplusplus
-extern "C" {
-#endif
+#include <MPU6050.h>
+#include <I2Cdev.h>
+extern MPU6050 mpu;
 
 extern QueueHandle_t dataTiltQueue;
 extern QueueHandle_t dataVelocityQueue;
-
-void imuTaskInit(void);
-
-#ifdef __cplusplus
-}
-#endif
