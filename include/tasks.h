@@ -19,7 +19,15 @@
  * file:  	empty
  * does: 	Reads the IMU and filters the data to remove bad data points.
  */ 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 void vImuTask(void *pvParameters);
+
+#ifdef __cplusplus
+}
+#endif
 
 /* owner: 	TODO
  * file:  	TODO 
