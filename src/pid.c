@@ -5,11 +5,17 @@
 #include <FreeRTOS.h>
 #include <math.h>
 #include "freertos/queue.h"
+#include "motor.h"
+#include "encoder.h"
 
 // Mailbox (length-1 queue) holding the newest filtered accelerometer X reading
 // (raw int16 counts). vImuTask writes it with xQueueOverwrite; we only peek.
 // Defined in vImuTask.cpp on the IMUTask branch.
 extern QueueHandle_t pidTiltQueue;
+
+QueueHandle_t errorQueue   = NULL;
+QueueHandle_t encoderQueue = NULL;
+QueueHandle_t effortQueue  = NULL;
 
 float clamp_min = -255.0f; // Matches the writeMotors() range
 float clamp_max = 255.0f;
@@ -88,10 +94,40 @@ void vPidTask(void *pvParameters) {
     float dt = 0.0f;
     float error = 0.0f;
     float effort = 0.0f;
+    EncoderSample enc;
+
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(pid_task_period_ms));
+
         dt = get_dt();
-        error = get_error(); // This function should be defined elsewhere to get the current error
+        error = get_error();
         effort = get_effort(error, dt);
+
+        // If the robot has fallen over, stop driving the wheels
+        if (fabsf(error) > FALL_ANGLE_DEG) {
+            effort = 0.0f;
+        }
+
+        // Same effort to both wheels: drive under the robot to catch the lean
+        writeMotors((int)effort, (int)effort);
+
+        readEncoders(&enc.left, &enc.right);
+
+        // Timeout 0: if the log task falls behind, drop this sample instead of
+        // delaying the control loop
+        xQueueSendToBack(errorQueue,   &error,  0);
+        xQueueSendToBack(encoderQueue, &enc,    0);
+        xQueueSendToBack(effortQueue,  &effort, 0);
     }
+}
+
+void createPidQueues(void) {
+    errorQueue   = xQueueCreate(PID_QUEUE_LENGTH, sizeof(float));
+    encoderQueue = xQueueCreate(PID_QUEUE_LENGTH, sizeof(EncoderSample));
+    effortQueue  = xQueueCreate(PID_QUEUE_LENGTH, sizeof(float));
+
+    // Halt right away if there wasn't enough memory
+    configASSERT(errorQueue != NULL);
+    configASSERT(encoderQueue != NULL);
+    configASSERT(effortQueue != NULL);
 }

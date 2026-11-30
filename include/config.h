@@ -14,3 +14,5 @@
 /* Balance setpoint and IMU scaling */
 #define TILT_SETPOINT_DEG 0.0f      // Angle (degrees) the robot balances at. Tune if the robot leans.
 #define ACCEL_LSB_PER_G   16384.0f  // MPU6050 raw counts per 1 g at the default +/-2 g range
+
+#define FALL_ANGLE_DEG 45.0f

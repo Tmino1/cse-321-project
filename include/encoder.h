@@ -15,6 +15,12 @@
 extern "C" {
 #endif
 
+// One snapshot of both encoder tick counts
+typedef struct {
+    int32_t left;
+    int32_t right;
+} EncoderSample;
+
 // Function to setup the encoder driver and configure the GPIO pins for the encoders
 void setupEncoders(void);
 
