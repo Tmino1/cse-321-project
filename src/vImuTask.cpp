@@ -12,9 +12,12 @@ int16_t filtered_ax, filtered_ay, filtered_az;
 int16_t filtered_gx, filtered_gy, filtered_gz;
 
 
-// we can also initialize our dataQueue which is used for sharing values with other tasks
-QueueHandle_t dataTiltQueue = xQueueCreate(7, sizeof(int16_t));
-QueueHandle_t dataVelocityQueue = xQueueCreate(7, sizeof(int16_t));
+// we can also initialize our dataQueues which are used for sharing values with other tasks
+// read by vLogTask, which receives every sample in order
+QueueHandle_t dataTiltQueue = xQueueCreate(8, sizeof(int16_t));
+QueueHandle_t dataVelocityQueue = xQueueCreate(8, sizeof(int16_t));
+// mailbox read by vPidTask: always holds only the newest tilt reading, which it peeks
+QueueHandle_t pidTiltQueue = xQueueCreate(1, sizeof(int16_t));
 
 
 
@@ -62,8 +65,12 @@ void vImuTask(void *pvParameters){
         Serial.println();
         */
 
-        xQueueSendToBack(dataTiltQueue, &filtered_ax, portMAX_DELAY);
-        xQueueSendToBack(dataVelocityQueue, &filtered_gy, portMAX_DELAY);
+        // timeout 0: if the log task falls behind and a queue is full, drop this sample
+        // instead of blocking the IMU task
+        xQueueSendToBack(dataTiltQueue, &filtered_ax, 0);
+        xQueueSendToBack(dataVelocityQueue, &filtered_gy, 0);
+        // overwrite replaces the old value in the mailbox and never blocks
+        xQueueOverwrite(pidTiltQueue, &filtered_ax);
 
         vTaskDelay(pdMS_TO_TICKS(100));
     }
